@@ -137,6 +137,14 @@ Places and config shortcuts, defined in `.zshrc` and also listed by the launcher
 - Caps+l (Ctrl+l) is not available for this: inside tmux it switches panes.
 - Pressing Escape and `l` by hand within 0.25 s (`KEYTIMEOUT=25`) counts as Cmd+l.
 
+## Neovim normal mode
+
+| Key | Action | How |
+|---|---|---|
+| Tab+h / l / k / j | resize mode: split wider / narrower / taller / shorter, then plain h/j/k/l (or holding one) keep resizing | `lua/core/keymaps.lua`; Esc or any other key leaves (that key then runs as usual) |
+
+- The bottom line shows `-- RESIZE --` while the mode is on.
+
 ## Neovim insert mode
 
 | Key | Action | How |
@@ -146,6 +154,12 @@ Places and config shortcuts, defined in `.zshrc` and also listed by the launcher
 
 - Each delete is its own undo step.
 - Ctrl+U no longer deletes to the start of the line in insert mode.
+
+## Neovim visual mode
+
+| Key | Action | How |
+|---|---|---|
+| S + char | surround the selection (e.g. `S"`) | nvim-surround default; flash.nvim's `S` (treesitter) is mapped only in normal and operator mode (`lua/plugins/flash.lua`) |
 
 ## Launcher
 

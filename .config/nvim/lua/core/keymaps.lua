@@ -33,6 +33,37 @@ keymap.set("n", "<leader>sh", "<C-w>s", { desc = "split window horizontally" })
 keymap.set("n", "<leader>se", "<C-w>=", { desc = "make split windows equal width" })
 keymap.set("n", "<leader><Esc>", ":close<CR>", { desc = "close current split window" })
 
+-- Resize mode: Tab+h/j/k/l resizes, then plain h/j/k/l (or holding one) keep resizing.
+-- Any other key leaves the mode and runs as usual; Esc just leaves.
+local resize_cmds = {
+	k = "resize +2",
+	j = "resize -2",
+	h = "vertical resize +2",
+	l = "vertical resize -2",
+}
+local function resize_mode(first)
+	return function()
+		local key = first
+		while resize_cmds[key] do
+			vim.cmd(resize_cmds[key])
+			vim.cmd("redraw")
+			vim.api.nvim_echo({ { "-- RESIZE -- h/j/k/l, any other key leaves", "ModeMsg" } }, false, {})
+			local ok, c = pcall(vim.fn.getcharstr)
+			if not ok then
+				break -- Ctrl+C
+			end
+			key = c
+		end
+		vim.api.nvim_echo({ { "" } }, false, {})
+		if not resize_cmds[key] and key ~= "\27" then
+			vim.api.nvim_feedkeys(key, "m", false)
+		end
+	end
+end
+for k in pairs(resize_cmds) do
+	keymap.set("n", "<Tab>" .. k, resize_mode(k), { desc = "resize mode (" .. k .. ")" })
+end
+
 -- Close command-line windows with Esc
 vim.api.nvim_create_autocmd("CmdwinEnter", {
 	callback = function()

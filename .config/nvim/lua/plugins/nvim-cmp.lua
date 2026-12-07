@@ -417,33 +417,6 @@ return {
 			},
 		})
 
-		-- -- resizing windows only if cmp is not open
-		local keymap = vim.keymap.set
-
-		local function resize_if_no_cmp(direction)
-			return function()
-				if not cmp.visible() then
-					if direction == "up" then
-						vim.cmd("resize +2")
-					elseif direction == "down" then
-						vim.cmd("resize -2")
-					elseif direction == "left" then
-						vim.cmd("vertical resize +2")
-					elseif direction == "right" then
-						vim.cmd("vertical resize -2")
-					end
-				else
-					-- Optional: fallback to <Tab> or do nothing
-					-- You can log or just ignore it silently
-				end
-			end
-		end
-
-		keymap("n", "<Tab>k", resize_if_no_cmp("up"), { desc = "resize up" })
-		keymap("n", "<Tab>j", resize_if_no_cmp("down"), { desc = "resize down" })
-		keymap("n", "<Tab>h", resize_if_no_cmp("left"), { desc = "resize left" })
-		keymap("n", "<Tab>l", resize_if_no_cmp("right"), { desc = "resize right" })
-
 		-- Only show ghost text at word boundaries, not inside keywords. Based on idea
 		-- from: https://github.com/hrsh7th/nvim-cmp/issues/2035#issuecomment-2347186210
 
