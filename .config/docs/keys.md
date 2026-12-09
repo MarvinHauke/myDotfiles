@@ -151,6 +151,8 @@ Places and config shortcuts, defined in `.zshrc` and also listed by the launcher
 |---|---|---|
 | Cmd+Backspace | delete back to the start of the sentence; again: the sentence before | Ghostty sends Ctrl+U (its default), `lua/core/keymaps.lua` maps it to `d(` |
 | Opt+Backspace | delete the word before the cursor | Ghostty sends Esc Backspace, mapped to Ctrl+W |
+| Tab | right before a closer (`)` `]` `}` `>` or a quote): jump over it, unless a completion entry is selected; otherwise next completion entry, snippet jump or indent | `lua/plugins/nvim-cmp.lua` |
+| Cmd+l | jump past all closers right after the cursor | Ghostty sends Esc l (`<M-l>`), `lua/plugins/nvim-cmp.lua` |
 
 - Each delete is its own undo step.
 - Ctrl+U no longer deletes to the start of the line in insert mode.

@@ -242,6 +242,29 @@ return {
 			vim.api.nvim_feedkeys(rhs(keys), "nt", true)
 		end
 
+		-- Tab-out: autopairs inserts the closers; instead of typing them, jump over.
+		-- Number of closers (`)]}>"'` + "`") right after the cursor; `all` = the whole run.
+		local closers_after = function(all)
+			local col = column()
+			local rest = vim.api.nvim_get_current_line():sub(col + 1)
+			local run = rest:match("^[%)%]}>\"'`]+") or ""
+			return all and #run or math.min(#run, 1)
+		end
+
+		local jump_closers = function(all)
+			local n = closers_after(all)
+			if n > 0 then
+				local row, col = unpack(vim.api.nvim_win_get_cursor(0))
+				vim.api.nvim_win_set_cursor(0, { row, col + n })
+			end
+			return n > 0
+		end
+
+		-- Cmd+l (Ghostty sends Esc l = <M-l>): jump past all closers after the cursor.
+		vim.keymap.set("i", "<M-l>", function()
+			jump_closers(true)
+		end, { desc = "jump past all closers" })
+
 		local select_next_item = function(fallback)
 			if cmp.visible() then
 				cmp.select_next_item()
@@ -384,7 +407,11 @@ return {
 				end, { "i", "s" }),
 
 				["<Tab>"] = cmp.mapping(function(_fallback)
-					if cmp.visible() then
+					-- Closer right after the cursor: jump over it, unless a menu entry is selected.
+					if closers_after() > 0 and not cmp.get_selected_entry() then
+						cmp.close()
+						jump_closers()
+					elseif cmp.visible() then
 						-- If there is only one completion candidate, use it.
 						local entries = cmp.get_entries()
 						if #entries == 1 then
