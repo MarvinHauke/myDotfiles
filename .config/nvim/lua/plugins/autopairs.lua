@@ -68,21 +68,6 @@ return {
 			-- Add rule for pipe operators in some languages
 			npairs.add_rule(Rule("|", "|", { "rust", "haskell" }):with_move(cond.none()):with_cr(cond.none()))
 
-			-- Only auto-close a pair when the line before the cursor is still blank/
-			-- indent-only; block it once you're editing text already on the line.
-			-- cond.before_regex(pattern, -1): length -1 = "entire text before cursor",
-			-- not just N chars -- same idiom nvim-autopairs itself uses internally
-			-- (see the vim-comment quote rule in rules/basic.lua).
-			-- Known exceptions: enable_bracket_in_quote and enable_afterquote run
-			-- outside/before this condition, so bracket-in-quote and after-quote
-			-- cases can still auto-pair mid-line.
-			local only_pair_on_blank_line = cond.before_regex("^%s*$", -1)
-			for _, char in ipairs({ "(", "[", "{" }) do
-				for _, rule in ipairs(npairs.get_rules(char)) do
-					rule:with_pair(only_pair_on_blank_line)
-				end
-			end
-
 			-- Enhanced CMP integration
 			local cmp_autopairs = require("nvim-autopairs.completion.cmp")
 			local cmp = require("cmp")

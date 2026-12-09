@@ -260,11 +260,6 @@ return {
 			return n > 0
 		end
 
-		-- Cmd+l (Ghostty sends Esc l = <M-l>): jump past all closers after the cursor.
-		vim.keymap.set("i", "<M-l>", function()
-			jump_closers(true)
-		end, { desc = "jump past all closers" })
-
 		local select_next_item = function(fallback)
 			if cmp.visible() then
 				cmp.select_next_item()
@@ -285,7 +280,7 @@ return {
 		-- (cmp.ConfirmBehavior.MatchSuffix) gets implemented, use this local wrapper
 		-- to choose between `cmp.ConfirmBehavior.Insert` and
 		-- `cmp.ConfirmBehavior.Replace`:
-		local confirm = function(entry)
+		local confirm = function(entry, callback)
 			local behavior = cmp.ConfirmBehavior.Replace
 			if entry then
 				local completion_item = entry.completion_item
@@ -308,8 +303,36 @@ return {
 					behavior = cmp.ConfirmBehavior.Insert
 				end
 			end
-			cmp.confirm({ select = true, behavior = behavior })
+			cmp.confirm({ select = true, behavior = behavior }, callback)
 		end
+
+		-- The entry cmp is showing as ghost text right now (menu open, ghost text on,
+		-- and something left to complete), or nil. Same rule as cmp's ghost_text_view.
+		local ghost_entry = function()
+			if not cmp.visible() or not require("cmp.config").get().experimental.ghost_text then
+				return nil
+			end
+			local ok, text = pcall(function()
+				local view = cmp.core.view.ghost_text_view
+				return view.entry and view:text_gen(vim.api.nvim_get_current_line(), column()) or ""
+			end)
+			if ok and text ~= "" then
+				return cmp.get_selected_entry() or cmp.core.view:get_first_entry()
+			end
+		end
+
+		-- Cmd+l (Ghostty sends Esc l = <M-l>): take the ghost text if one shows,
+		-- then jump past all closers after the cursor.
+		vim.keymap.set("i", "<M-l>", function()
+			local entry = ghost_entry()
+			if entry then
+				confirm(entry, vim.schedule_wrap(function()
+					jump_closers(true)
+				end))
+			else
+				jump_closers(true)
+			end
+		end, { desc = "take ghost text, jump past all closers" })
 		-- Normal Cmp setup
 		cmp.setup({
 
@@ -407,8 +430,13 @@ return {
 				end, { "i", "s" }),
 
 				["<Tab>"] = cmp.mapping(function(_fallback)
-					-- Closer right after the cursor: jump over it, unless a menu entry is selected.
-					if closers_after() > 0 and not cmp.get_selected_entry() then
+					local selected = ghost_entry() or cmp.get_selected_entry()
+					if selected then
+						-- Take the ghost text (or the entry picked with Ctrl+j/k);
+						-- the next Tab jumps a closer.
+						confirm(selected)
+					elseif closers_after() > 0 then
+						-- Closer right after the cursor: jump over it.
 						cmp.close()
 						jump_closers()
 					elseif cmp.visible() then
