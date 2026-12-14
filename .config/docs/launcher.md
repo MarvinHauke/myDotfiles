@@ -89,7 +89,7 @@ Used by the shell, by Finder (key `e`) and by the launcher. First match wins:
 | file, and an nvim is running in the same project | the file opens there as a vertical split (or the cursor jumps to it if it is already visible) |
 | folder, and a tmux pane already sits in it | a menu: go to that pane or open a new window |
 | otherwise | new window in the tmux session on screen, named after the folder; for a file, nvim runs in it |
-| tmux is not running | window in the session `default`, the one Ghostty attaches to |
+| tmux is not running | window in the session `default`, the one Ghostty attaches to (started with `LANG` set to UTF-8 if Hammerspoon passed none) |
 
 | Flag | Effect |
 |---|---|

@@ -6,7 +6,7 @@ Config: `~/.zshenv`, `~/.zprofile`, `~/.zshrc`. Keys are listed in `keys.md` und
 
 | File | Read by | Holds |
 |---|---|---|
-| `~/.zshenv` | every zsh, also scripts | cargo env, Homebrew completions in `fpath`. Keep small and silent |
+| `~/.zshenv` | every zsh, also scripts | `LANG` fallback `en_US.UTF-8` (for shells started without a locale, e.g. tmux started by `edit`; without it the prompt cursor is off), cargo env, Homebrew completions in `fpath`. Keep small and silent |
 | `~/.zprofile` | login shells | `brew shellenv` |
 | `~/.zshrc` | interactive shells | everything else, in the sections below |
 | `~/.zshrc.local` | end of `.zshrc`, if present | machine-only settings and secrets, not tracked |

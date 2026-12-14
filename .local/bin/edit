@@ -16,6 +16,8 @@
 # It only ever adds: no new sessions next to an existing one, and nothing is closed or killed.
 
 PATH="/opt/homebrew/bin:$PATH"
+# Hammerspoon starts this without a locale; a tmux server started here would pass that on to its shells
+export LANG="${LANG:-en_US.UTF-8}"
 
 # text types that should still open in their default app, separated by spaces (e.g. "csv svg")
 default_app=""
